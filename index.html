@@ -145,36 +145,10 @@
 
   <script>
     const GITHUB_USER = "ls-dev-cpp";
-    const EXCLUDED_REPOS = new Set(["ls-dev-cpp", "ls-dev-cpp.github.io"]);
+    // Si querés ocultar algún repo de la cinta, agregalo acá (ej: "ls-dev-cpp.github.io")
+    const EXCLUDED_REPOS = new Set([]);
 
-    const FALLBACK_REPOS = [
-      {
-        name: "cpp-cli-toolkit",
-        lang: "C++",
-        desc: "Command-line utilities and modular helpers.",
-        url: "https://github.com/ls-dev-cpp"
-      },
-      {
-        name: "dsa-playground",
-        lang: "C++20",
-        desc: "Data structures, algorithms, and memory tests.",
-        url: "https://github.com/ls-dev-cpp"
-      },
-      {
-        name: "pixel-sim-engine",
-        lang: "C++",
-        desc: "Lightweight 2D grid and particle experiments.",
-        url: "https://github.com/ls-dev-cpp"
-      },
-      {
-        name: "cmake-starter",
-        lang: "CMake",
-        desc: "Clean C++ build setup and compiler flags.",
-        url: "https://github.com/ls-dev-cpp"
-      }
-    ];
-
-    let activeRepoCount = FALLBACK_REPOS.length;
+    let activeRepoCount = 0;
     let cycleDistance = 0;
     let marqueeOffset = 0;
     let scrollVelocity = 0.9;
@@ -193,6 +167,10 @@
     }
 
     function updateCycleDistance() {
+      if (activeRepoCount <= 0) {
+        cycleDistance = 0;
+        return;
+      }
       const firstSetItem = track.children[0];
       const secondSetItem = track.children[activeRepoCount];
       if (firstSetItem && secondSetItem) {
@@ -203,27 +181,63 @@
       }
     }
 
+    function renderLoadingState() {
+      activeRepoCount = 0;
+      cycleDistance = 0;
+      track.innerHTML = `
+        <a class="repo-card" href="https://github.com/${GITHUB_USER}?tab=repositories" target="_blank" rel="noreferrer">
+          <div class="repo-top">
+            <span>GITHUB API</span>
+            <span>SYNC</span>
+          </div>
+          <h3>Loading @${GITHUB_USER}</h3>
+          <p>Fetching public repositories from GitHub...</p>
+          <div class="repo-foot">View profile on GitHub →</div>
+        </a>
+      `;
+    }
+
     function renderRepos(list) {
-      if (!Array.isArray(list) || list.length === 0) return;
+      if (!Array.isArray(list) || list.length === 0) {
+        track.innerHTML = `
+          <a class="repo-card" href="https://github.com/${GITHUB_USER}?tab=repositories" target="_blank" rel="noreferrer">
+            <div class="repo-top">
+              <span>GITHUB</span>
+              <span>PROFILE</span>
+            </div>
+            <h3>@${GITHUB_USER}</h3>
+            <p>Explore public repositories on GitHub.</p>
+            <div class="repo-foot">Open repositories →</div>
+          </a>
+        `;
+        activeRepoCount = 0;
+        cycleDistance = 0;
+        return;
+      }
+
       activeRepoCount = list.length;
 
       const cardHTML = (r) => `
         <a class="repo-card" href="${escapeHTML(r.url)}" target="_blank" rel="noreferrer">
           <div class="repo-top">
-            <span>REPO</span>
+            <span>★ ${escapeHTML(r.stars)}</span>
             <span>${escapeHTML(r.lang || "CODE")}</span>
           </div>
           <h3>${escapeHTML(r.name)}</h3>
-          <p>${escapeHTML(r.desc || "Public GitHub repository.")}</p>
+          <p>${escapeHTML(r.desc || "Public repository by ls-dev-cpp.")}</p>
           <div class="repo-foot">Open on GitHub →</div>
         </a>
       `;
 
-      track.innerHTML = [...list, ...list, ...list].map(cardHTML).join("");
+      // Repetimos el set de repos para que la cinta horizontal sea infinita
+      const repeatCount = Math.max(3, Math.ceil(16 / list.length));
+      const repeated = Array.from({ length: repeatCount }, () => list).flat();
+      track.innerHTML = repeated.map(cardHTML).join("");
       requestAnimationFrame(updateCycleDistance);
     }
 
     async function loadGitHubRepos() {
+      renderLoadingState();
       try {
         const res = await fetch(
           `https://api.github.com/users/${encodeURIComponent(GITHUB_USER)}/repos?per_page=100&sort=updated`,
@@ -232,24 +246,22 @@
         if (!res.ok) throw new Error(`GitHub API ${res.status}`);
 
         const data = await res.json();
-        const filtered = data
-          .filter((repo) => !repo.fork && !EXCLUDED_REPOS.has(repo.name))
+        const repos = data
+          .filter((repo) => !EXCLUDED_REPOS.has(repo.name))
           .map((repo) => ({
             name: repo.name,
             lang: repo.language || "C++",
             desc: repo.description || "Public repository by ls-dev-cpp.",
+            stars: repo.stargazers_count ?? 0,
             url: repo.html_url
           }));
 
-        if (filtered.length > 0) {
-          renderRepos(filtered);
-        }
+        renderRepos(repos);
       } catch (_) {
-        // Mantiene FALLBACK_REPOS si no hay conexión o se alcanza el límite de API
+        renderRepos([]);
       }
     }
 
-    renderRepos(FALLBACK_REPOS);
     loadGitHubRepos();
 
     marquee.addEventListener("mouseenter", () => {
@@ -292,7 +304,7 @@
       "C": ["01110","10001","10000","10000","10000","10001","01110"],
       "P": ["11110","10001","10001","11110","10000","10000","10000"],
       "O": ["01110","10001","10001","10001","10001","10001","01110"],
-      "R": ["11110","10001","10001","11110","10100","10010","10001"],
+      "R": ["11110","10001","10001","10001","10100","10010","10001"],
       "T": ["11111","00100","00100","00100","00100","00100","00100"],
       "A": ["01110","10001","10001","11111","10001","10001","10001"],
       "/": ["00001","00010","00010","00100","01000","01000","10000"],
@@ -428,12 +440,14 @@
     function frame() {
       ctx.clearRect(0, 0, w, h);
 
-      if (!cycleDistance) updateCycleDistance();
+      if (!cycleDistance && activeRepoCount > 0) updateCycleDistance();
       if (cycleDistance > 0) {
         const targetVel = hoverMarquee ? marqueeNormX * 6.5 : 0.9;
         scrollVelocity += (targetVel - scrollVelocity) * 0.14;
         marqueeOffset = (((marqueeOffset + scrollVelocity) % cycleDistance) + cycleDistance) % cycleDistance;
         track.style.transform = `translate3d(-${marqueeOffset}px, 0, 0)`;
+      } else {
+        track.style.transform = "translate3d(0, 0, 0)";
       }
 
       if (explosionStarted) {
