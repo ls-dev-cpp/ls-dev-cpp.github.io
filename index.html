@@ -3,19 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LS-DEV-CPP // PIXEL MATRIX</title>
+  <title>LS-DEV-CPP // VOID</title>
   <style>
-    :root {
-      --bg: #05070b;
-      --panel: rgba(8, 12, 20, 0.78);
-      --cyan: #38bdf8;
-      --purple: #a855f7;
-      --mint: #22d3ee;
-      --rose: #f43f5e;
-      --text: #eef4fb;
-      --muted: #94a3b8;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -24,483 +13,323 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
-      overflow-x: hidden;
+      height: 100%;
+      background: #05070b;
+      overflow: hidden;
+      cursor: crosshair;
       image-rendering: pixelated;
     }
 
-    /* Fondo de grilla de píxeles */
-    .pixel-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
-      background-size: 12px 12px;
-    }
-
-    /* Canvas principal: apodo, estrellas y píxeles de la interfaz */
     #pixel-canvas {
-      position: fixed;
-      inset: 0;
+      display: block;
       width: 100vw;
       height: 100vh;
-      z-index: 1;
-      pointer-events: none;
     }
 
-    /* Splash WELCOME */
     #splash {
       position: fixed;
       inset: 0;
-      z-index: 4;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #05070b;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
-    }
-
-    #splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .welcome-pixel {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
       font-size: clamp(2rem, 6vw, 4rem);
       font-weight: 900;
       letter-spacing: 0.42em;
       color: #ffffff;
       text-shadow:
-        4px 0 0 var(--purple),
-        -4px 0 0 var(--cyan),
-        0 0 26px rgba(56, 189, 248, 0.6);
-      animation: welcomeOut 1s ease forwards;
+        4px 0 0 #a855f7,
+        -4px 0 0 #38bdf8,
+        0 0 28px rgba(56, 189, 248, 0.65);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+      pointer-events: none;
     }
 
-    @keyframes welcomeOut {
-      0% { opacity: 0; transform: scale(0.85); letter-spacing: 0.15em; }
-      45% { opacity: 1; transform: scale(1); letter-spacing: 0.42em; }
-      100% { opacity: 0; transform: scale(1.3); letter-spacing: 0.85em; }
-    }
-
-    /* Contenedor general */
-    .ui-shell {
-      position: relative;
-      z-index: 2;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 255px 24px 80px;
+    #splash.hide {
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .ui-shell.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .px-zone {
-      position: relative;
-      margin-bottom: 34px;
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 14px 18px;
-      background: var(--panel);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--cyan);
-    }
-
-    .led {
-      width: 8px;
-      height: 8px;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
-
-    .gh-btn {
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.82rem;
-      padding: 6px 12px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 2px solid var(--purple);
-      transition: background 0.15s steps(2), transform 0.15s steps(2);
-    }
-
-    .gh-btn:hover {
-      background: rgba(168, 85, 247, 0.32);
-      transform: translateY(-2px);
-    }
-
-    .section-label {
-      font-size: 0.92rem;
-      color: var(--mint);
-      letter-spacing: 0.12em;
-      margin-bottom: 14px;
-    }
-
-    /* Carril infinito horizontal de repositorios */
-    .marquee-stage {
-      overflow: hidden;
-      width: 100%;
-      padding: 16px 0;
-      background: rgba(8, 12, 20, 0.45);
-    }
-
-    .marquee-track {
-      display: flex;
-      gap: 20px;
-      width: max-content;
-      animation: infiniteScroll 28s linear infinite;
-    }
-
-    .marquee-stage:hover .marquee-track {
-      animation-play-state: paused;
-    }
-
-    @keyframes infiniteScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .repo-card {
-      flex: 0 0 290px;
-      background: var(--panel);
-      padding: 18px;
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s steps(3), border-color 0.15s steps(3);
-    }
-
-    .repo-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--purple);
-    }
-
-    .repo-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--purple);
-    }
-
-    .repo-card h3 {
-      font-size: 1rem;
-      color: #ffffff;
-    }
-
-    .repo-card p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .repo-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--cyan);
-    }
-
-    .repo-link {
-      color: var(--mint);
-      text-decoration: none;
-    }
-
-    .repo-link:hover {
-      text-decoration: underline;
-    }
-
-    .console-panel {
-      background: var(--panel);
-      padding: 16px 20px;
-      font-size: 0.84rem;
-      line-height: 1.75;
-      color: #cbd5e1;
-    }
-
-    .acc {
-      color: var(--purple);
+      visibility: hidden;
     }
   </style>
 </head>
 <body>
-  <div class="pixel-bg"></div>
+  <div id="splash">WELCOME</div>
   <canvas id="pixel-canvas"></canvas>
 
-  <div id="splash">
-    <div class="welcome-pixel">WELCOME</div>
-  </div>
-
-  <main class="ui-shell" id="ui-shell">
-    <div class="px-zone" id="zone-top">
-      <div class="top-bar">
-        <div class="status-pill">
-          <span class="led"></span>
-          <span>PIXEL_UI_ACTIVE // HOVER CURSOR TO SCATTER</span>
-        </div>
-        <a class="gh-btn" href="https://github.com/ls-dev-cpp" target="_blank" rel="noreferrer">
-          [GITHUB.COM/LS-DEV-CPP]
-        </a>
-      </div>
-    </div>
-
-    <div class="px-zone" id="zone-repos">
-      <div class="section-label">&gt;&gt; INFINITE_REPOS_STREAM (HOVER TO PAUSE)</div>
-      <div class="marquee-stage">
-        <div class="marquee-track" id="marquee-track"></div>
-      </div>
-    </div>
-
-    <div class="px-zone" id="zone-console">
-      <div class="console-panel">
-        <div><span class="acc">ls-dev-cpp@pixel-ui:~$</span> ./status</div>
-        <div>&gt; UI pixels: SCATTER + MAGNETIC RETURN ENABLED</div>
-        <div>&gt; Repo stream: INFINITE HORIZONTAL LOOP</div>
-        <div>&gt; Edit <code>REPOSITORIES</code> inside the script to attach your real repos</div>
-      </div>
-    </div>
-  </main>
-
   <script>
-    // Cambiá estos objetos por tus repositorios reales cuando quieras
+    // Cambiá estos datos por tus repositorios reales cuando quieras
     const REPOSITORIES = [
       {
-        tag: "[01]",
-        name: "cpp-cli-toolkit",
-        desc: "Command-line utilities and modular helpers written in C++.",
+        name: "CPP-CLI-TOOL",
         lang: "C++",
+        desc: "MODULAR CLI UTILS",
         url: "https://github.com/ls-dev-cpp"
       },
       {
-        tag: "[02]",
-        name: "dsa-playground",
-        desc: "Data structures, sorting algorithms, and memory experiments.",
+        name: "DSA-LAB",
         lang: "C++20",
+        desc: "ALGORITHMS & MEMORY",
         url: "https://github.com/ls-dev-cpp"
       },
       {
-        tag: "[03]",
-        name: "pixel-sim-engine",
-        desc: "Lightweight 2D grid and particle loop practice project.",
+        name: "PIXEL-SIM",
         lang: "C++",
+        desc: "2D PARTICLE ENGINE",
         url: "https://github.com/ls-dev-cpp"
       },
       {
-        tag: "[04]",
-        name: "linux-sys-notes",
-        desc: "Build scripts, compiler flags, and systems learning notes.",
-        lang: "CMake",
+        name: "LINUX-BUILD",
+        lang: "CMAKE",
+        desc: "SYSTEMS & FLAGS",
         url: "https://github.com/ls-dev-cpp"
       }
     ];
 
-    // Armar pista infinita duplicando los repositorios
-    const track = document.getElementById("marquee-track");
-    const allItems = [...REPOSITORIES, ...REPOSITORIES];
-    track.innerHTML = allItems
-      .map(
-        (repo) => `
-          <article class="repo-card">
-            <div class="repo-top">
-              <span>${repo.tag}</span>
-              <span>${repo.lang}</span>
-            </div>
-            <h3>${repo.name}</h3>
-            <p>${repo.desc}</p>
-            <div class="repo-footer">
-              <span>PUBLIC_REPO</span>
-              <a class="repo-link" href="${repo.url}" target="_blank" rel="noreferrer">OPEN &gt;&gt;</a>
-            </div>
-          </article>
-        `
-      )
-      .join("");
-
     const canvas = document.getElementById("pixel-canvas");
     const ctx = canvas.getContext("2d");
     const splash = document.getElementById("splash");
-    const shell = document.getElementById("ui-shell");
 
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
     const mouse = { x: -9999, y: -9999, active: false };
-    const titlePixels = [];
-    const uiPixels = [];
-    const starPixels = [];
 
-    const GLYPHS = {
-      "L": ["10000","10000","10000","10000","10000","10000","11111"],
-      "S": ["01110","10001","10000","01110","00001","10001","01110"],
-      "-": ["00000","00000","00000","11111","00000","00000","00000"],
+    // Grilla 5x7 de caracteres en píxeles
+    const FONT = {
+      "A": ["01110","10001","10001","11111","10001","10001","10001"],
+      "B": ["11110","10001","10001","11110","10001","10001","11110"],
+      "C": ["01110","10001","10000","10000","10000","10001","01110"],
       "D": ["11110","10001","10001","10001","10001","10001","11110"],
       "E": ["11111","10000","10000","11110","10000","10000","11111"],
-      "V": ["10001","10001","10001","10001","01010","01010","00100"],
-      "C": ["01110","10001","10000","10000","10000","10001","01110"],
-      "P": ["11110","10001","10001","11110","10000","10000","10000"],
+      "F": ["11111","10000","10000","11110","10000","10000","10000"],
+      "G": ["01110","10001","10000","10111","10001","10001","01111"],
+      "H": ["10001","10001","10001","11111","10001","10001","10001"],
+      "I": ["11111","00100","00100","00100","00100","00100","11111"],
+      "J": ["00111","00010","00010","00010","10010","10010","01100"],
+      "K": ["10001","10010","10100","11000","10100","10010","10001"],
+      "L": ["10000","10000","10000","10000","10000","10000","11111"],
+      "M": ["10001","11011","10101","10101","10001","10001","10001"],
+      "N": ["10001","11001","10101","10011","10001","10001","10001"],
       "O": ["01110","10001","10001","10001","10001","10001","01110"],
+      "P": ["11110","10001","10001","11110","10000","10000","10000"],
+      "Q": ["01110","10001","10001","10001","10101","10010","01101"],
       "R": ["11110","10001","10001","11110","10100","10010","10001"],
+      "S": ["01110","10001","10000","01110","00001","10001","01110"],
       "T": ["11111","00100","00100","00100","00100","00100","00100"],
-      "A": ["01110","10001","10001","11111","10001","10001","10001"],
+      "U": ["10001","10001","10001","10001","10001","10001","01110"],
+      "V": ["10001","10001","10001","10001","01010","01010","00100"],
+      "W": ["10001","10001","10001","10101","10101","11011","10001"],
+      "X": ["10001","10001","01010","00100","01010","10001","10001"],
+      "Y": ["10001","10001","01010","00100","00100","00100","00100"],
+      "Z": ["11111","00001","00010","00100","01000","10000","11111"],
+      "0": ["01110","10011","10101","10101","11001","10001","01110"],
+      "1": ["00100","01100","00100","00100","00100","00100","01110"],
+      "2": ["01110","10001","00001","00110","01000","10000","11111"],
+      "3": ["11110","00001","00001","01110","00001","00001","11110"],
+      "4": ["00010","00110","01010","10010","11111","00010","00010"],
+      "5": ["11111","10000","11110","00001","00001","10001","01110"],
+      "6": ["01110","10000","11110","10001","10001","10001","01110"],
+      "7": ["11111","00001","00010","00100","01000","01000","01000"],
+      "8": ["01110","10001","10001","01110","10001","10001","01110"],
+      "9": ["01110","10001","10001","01111","00001","00001","01110"],
+      "-": ["00000","00000","00000","11111","00000","00000","00000"],
+      "+": ["00000","00100","00100","11111","00100","00100","00000"],
       "/": ["00001","00010","00010","00100","01000","01000","10000"],
       "<": ["00010","00100","01000","10000","01000","00100","00010"],
       ">": ["01000","00100","00010","00001","00010","00100","01000"],
-      "+": ["00000","00100","00100","11111","00100","00100","00000"],
+      ":": ["00000","00100","00100","00000","00100","00100","00000"],
+      ".": ["00000","00000","00000","00000","00000","00100","00100"],
+      "&": ["01100","10010","10100","01000","10101","10010","01101"],
       " ": ["00000","00000","00000","00000","00000","00000","00000"]
     };
 
-    const PALETTE = ["#38bdf8", "#a855f7", "#22d3ee", "#f43f5e", "#ffffff"];
+    const STAR_COLORS = ["#38bdf8", "#a855f7", "#22d3ee", "#f43f5e", "#ffffff"];
 
-    function addPixelWord(text, centerY, pxSize, gap, colorFn, delay = 0) {
+    // Píxel con posición base (bx, by) y desplazamiento actual (dx, dy) por dispersión
+    function makePixel(bx, by, size, color, scatterRadius = 90, scatterForce = 16, opts = {}) {
+      const angle = Math.random() * Math.PI * 2;
+      const burst = 140 + Math.random() * 260;
+      return {
+        bx,
+        by,
+        x: w / 2 + Math.cos(angle) * burst,
+        y: h / 2 + Math.sin(angle) * burst,
+        vx: 0,
+        vy: 0,
+        size,
+        color,
+        scatterRadius,
+        scatterForce,
+        ...opts
+      };
+    }
+
+    function textPixels(str, startX, startY, pxSize, gap, colorFn) {
+      const out = [];
+      const upper = str.toUpperCase();
       const step = pxSize + gap;
       const charW = 5 * step;
-      const charGap = step * 1.25;
-      const totalW = text.length * charW + (text.length - 1) * charGap;
-      const startX = (w - totalW) / 2;
-      const cx0 = w / 2;
-      const cy0 = centerY + 3.5 * step;
+      const charGap = step * 1.2;
 
-      text.split("").forEach((ch, idx) => {
-        const g = GLYPHS[ch] || GLYPHS[" "];
+      upper.split("").forEach((ch, idx) => {
+        const g = FONT[ch] || FONT[" "];
         const gx = startX + idx * (charW + charGap);
         g.forEach((row, r) => {
           [...row].forEach((bit, c) => {
             if (bit === "1") {
-              const angle = Math.random() * Math.PI * 2;
-              const speed = 3 + Math.random() * 11;
-              titlePixels.push({
-                x: cx0,
-                y: cy0,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-                tx: gx + c * step,
-                ty: centerY + r * step,
-                size: pxSize,
-                color: colorFn(idx, r, c),
-                phase: "boom",
-                t: 0,
-                delay
-              });
+              out.push(makePixel(gx + c * step, startY + r * step, pxSize, colorFn(idx, r, c)));
             }
           });
         });
       });
+      return out;
     }
 
-    // Construye píxeles de borde/estructura alrededor de las zonas de la interfaz
-    function buildInterfacePixels() {
-      uiPixels.length = 0;
-      const zones = [
-        { id: "zone-top", color: "#38bdf8" },
-        { id: "zone-repos", color: "#a855f7" },
-        { id: "zone-console", color: "#22d3ee" }
+    function measureTextWidth(str, pxSize, gap) {
+      const step = pxSize + gap;
+      const charW = 5 * step;
+      const charGap = step * 1.2;
+      return str.length * charW + Math.max(0, str.length - 1) * charGap;
+    }
+
+    // Construye un cuadro pixelado hueco alrededor de (x, y, width, height)
+    function rectBorderPixels(x, y, rw, rh, pxSize, color) {
+      const out = [];
+      const step = pxSize + 1;
+      for (let px = x; px <= x + rw; px += step) {
+        out.push(makePixel(px, y, pxSize, color));
+        out.push(makePixel(px, y + rh, pxSize, color));
+      }
+      for (let py = y + step; py < y + rh; py += step) {
+        out.push(makePixel(x, py, pxSize, color));
+        out.push(makePixel(x + rw, py, pxSize, color));
+      }
+      return out;
+    }
+
+    let heroPixels = [];
+    let buttonPixels = [];
+    let buttonHitbox = { x: 0, y: 0, w: 0, h: 0 };
+    let repoStreams = [];
+    let stars = [];
+    let scrollOffset = 0;
+
+    function buildWorld() {
+      const px = Math.max(4, Math.min(7, Math.floor(w / 220)));
+      const gap = 1;
+
+      const titlePx = px * 2;
+      const titleW = measureTextWidth("LS-DEV-CPP", titlePx, 2);
+      const titleX = Math.round((w - titleW) / 2);
+      const titleY = Math.max(36, Math.round(h * 0.08));
+
+      const subW = measureTextWidth("< C++ DEVELOPER >", px, gap);
+      const subX = Math.round((w - subW) / 2);
+      const subY = titleY + 7 * (titlePx + 2) + 12;
+
+      heroPixels = [
+        ...textPixels("LS-DEV-CPP", titleX, titleY, titlePx, 2, (i) =>
+          i % 2 === 0 ? "#38bdf8" : "#22d3ee"
+        ),
+        ...textPixels("< C++ DEVELOPER >", subX, subY, px, gap, () => "#a855f7")
       ];
 
-      const step = 12;
-      const pxSize = 6;
-      const cx0 = w / 2;
-      const cy0 = Math.min(140, h * 0.18);
+      // Botón en píxeles [GITHUB]
+      const btnLabel = "[GITHUB]";
+      const btnTextW = measureTextWidth(btnLabel, px, gap);
+      const btnBoxW = btnTextW + 24;
+      const btnBoxH = 7 * (px + gap) + 16;
+      const btnX = Math.round((w - btnBoxW) / 2);
+      const btnY = subY + 7 * (px + gap) + 22;
 
-      zones.forEach((z) => {
-        const el = document.getElementById(z.id);
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
+      buttonHitbox = { x: btnX, y: btnY, w: btnBoxW, h: btnBoxH };
+      buttonPixels = [
+        ...rectBorderPixels(btnX, btnY, btnBoxW, btnBoxH, px, "#a855f7"),
+        ...textPixels(btnLabel, btnX + 12, btnY + 8, px, gap, () => "#ffffff")
+      ];
 
-        // Píxeles en borde superior e inferior de cada bloque de interfaz
-        for (let x = rect.left; x <= rect.right; x += step) {
-          for (const yEdge of [rect.top - 4, rect.bottom + 2]) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 2 + Math.random() * 8;
-            uiPixels.push({
-              x: cx0,
-              y: cy0,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              tx: x,
-              ty: yEdge,
-              size: pxSize,
-              color: Math.random() > 0.72 ? "#a855f7" : z.color,
-              t: 0
-            });
-          }
-        }
+      // Tarjetas de repositorios en píxeles (en una cinta horizontal repetida)
+      const cardW = Math.min(250, Math.max(195, Math.round(w * 0.22)));
+      const cardH = 7 * (px + gap) * 3 + 38;
+      const cardGap = 24;
+      const trackY = Math.min(h - cardH - 42, Math.max(btnY + btnBoxH + 34, Math.round(h * 0.44)));
+
+      const repeated = [...REPOSITORIES, ...REPOSITORIES, ...REPOSITORIES];
+      repoStreams = repeated.map((repo, idx) => {
+        const baseCardX = idx * (cardW + cardGap);
+        const border = rectBorderPixels(0, 0, cardW, cardH, px, idx % 2 === 0 ? "#38bdf8" : "#a855f7");
+        const title = textPixels(repo.name, 12, 12, px, gap, () => "#ffffff");
+        const lang = textPixels(repo.lang, 12, 12 + 7 * (px + gap) + 6, px, gap, () => "#22d3ee");
+        const desc = textPixels(repo.desc, 12, 12 + 14 * (px + gap) + 12, Math.max(3, px - 1), gap, () => "#94a3b8");
+
+        return {
+          url: repo.url,
+          baseCardX,
+          y: trackY,
+          w: cardW,
+          h: cardH,
+          parts: [...border, ...title, ...lang, ...desc]
+        };
+      });
+
+      const cycleWidth = REPOSITORIES.length * (cardW + cardGap);
+      repoStreams.cycleWidth = cycleWidth;
+
+      // Estrellas / píxeles flotantes
+      const starCount = Math.min(130, Math.floor((w * h) / 11000));
+      stars = Array.from({ length: starCount }, () => {
+        const bx = Math.random() * w;
+        const by = Math.random() * h;
+        return {
+          bx,
+          by,
+          x: bx,
+          y: by,
+          vx: 0,
+          vy: 0,
+          driftX: (Math.random() - 0.5) * 0.7,
+          driftY: (Math.random() - 0.5) * 0.7,
+          size: [4, 6][Math.floor(Math.random() * 2)],
+          color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
+          alpha: 0.3 + Math.random() * 0.65
+        };
       });
     }
 
-    function buildScene() {
-      titlePixels.length = 0;
-      starPixels.length = 0;
+    function stepPixel(p, offsetX = 0, offsetY = 0) {
+      const targetX = p.bx + offsetX;
+      const targetY = p.by + offsetY;
 
-      const mainSize = Math.max(7, Math.min(11, Math.floor(w / 105)));
-      const mainGap = Math.max(2, Math.floor(mainSize * 0.25));
-      const topY = Math.max(60, Math.min(110, h * 0.13));
-
-      addPixelWord("LS-DEV-CPP", topY, mainSize, mainGap, (idx) =>
-        idx % 2 === 0 ? "#38bdf8" : "#22d3ee"
-      , 0);
-
-      const subSize = Math.max(3, Math.min(5, Math.floor(mainSize * 0.45)));
-      const subY = topY + 7 * (mainSize + mainGap) + 14;
-      addPixelWord("< C++ DEVELOPER >", subY, subSize, 2, () => "#a855f7", 14);
-
-      const starCount = Math.min(170, Math.floor((w * h) / 10000));
-      const cx0 = w / 2;
-      const cy0 = topY + 25;
-
-      for (let i = 0; i < starCount; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const burst = 3 + Math.random() * 12;
-        starPixels.push({
-          x: cx0,
-          y: cy0,
-          vx: Math.cos(angle) * burst,
-          vy: Math.sin(angle) * burst,
-          driftX: (Math.random() - 0.5) * 0.85,
-          driftY: (Math.random() - 0.5) * 0.85,
-          size: [4, 6, 8][Math.floor(Math.random() * 3)],
-          color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-          alpha: 0.35 + Math.random() * 0.65,
-          t: 0
-        });
+      if (mouse.active) {
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < p.scatterRadius && dist > 0.1) {
+          const strength = (p.scatterRadius - dist) / p.scatterRadius;
+          p.vx += (dx / dist) * strength * p.scatterForce;
+          p.vy += (dy / dist) * strength * p.scatterForce;
+        }
       }
 
-      buildInterfacePixels();
+      // Resorte hacia su posición exacta en píxeles
+      p.vx += (targetX - p.x) * 0.11;
+      p.vy += (targetY - p.y) * 0.11;
+      p.vx *= 0.76;
+      p.vy *= 0.76;
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
 
     window.addEventListener("resize", () => {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
-      buildScene();
+      buildWorld();
     });
-
-    window.addEventListener("scroll", () => {
-      buildInterfacePixels();
-    }, { passive: true });
 
     window.addEventListener("mousemove", (e) => {
       mouse.x = e.clientX;
@@ -512,106 +341,116 @@
       mouse.active = false;
     });
 
-    buildScene();
+    canvas.addEventListener("click", (e) => {
+      const cx = e.clientX;
+      const cy = e.clientY;
+
+      if (
+        cx >= buttonHitbox.x &&
+        cx <= buttonHitbox.x + buttonHitbox.w &&
+        cy >= buttonHitbox.y &&
+        cy <= buttonHitbox.y + buttonHitbox.h
+      ) {
+        window.open("https://github.com/ls-dev-cpp", "_blank", "noreferrer");
+        return;
+      }
+
+      for (const card of repoStreams) {
+        let cardScreenX = card.baseCardX - scrollOffset;
+        if (cardScreenX < -card.w - 40) cardScreenX += repoStreams.cycleWidth;
+        if (
+          cx >= cardScreenX &&
+          cx <= cardScreenX + card.w &&
+          cy >= card.y &&
+          cy <= card.y + card.h
+        ) {
+          window.open(card.url, "_blank", "noreferrer");
+          break;
+        }
+      }
+    });
+
+    buildWorld();
     setTimeout(() => {
       splash.classList.add("hide");
-      shell.classList.add("visible");
-      setTimeout(buildInterfacePixels, 120);
-    }, 950);
+    }, 900);
 
-    function applyCursorScatter(px, radius, strength) {
-      if (!mouse.active) return;
-      const dx = px.x - mouse.x;
-      const dy = px.y - mouse.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < radius && dist > 0.1) {
-        const factor = (radius - dist) / radius;
-        px.x += (dx / dist) * factor * strength;
-        px.y += (dy / dist) * factor * strength;
-      }
-    }
-
-    function loop() {
+    function frame() {
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Estrellas / píxeles sueltos siempre vivos
-      for (const s of starPixels) {
-        s.t += 1;
-        if (s.t < 32) {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.93;
-          s.vy *= 0.93;
-        } else {
-          s.x += s.driftX;
-          s.y += s.driftY;
-          if (s.x < -12) s.x = w + 12;
-          if (s.x > w + 12) s.x = -12;
-          if (s.y < -12) s.y = h + 12;
-          if (s.y > h + 12) s.y = -12;
+      // 1. Estrellas en píxeles
+      for (const s of stars) {
+        s.bx += s.driftX;
+        s.by += s.driftY;
+        if (s.bx < -10) s.bx = w + 10;
+        if (s.bx > w + 10) s.bx = -10;
+        if (s.by < -10) s.by = h + 10;
+        if (s.by > h + 10) s.by = -10;
+
+        if (mouse.active) {
+          const dx = s.x - mouse.x;
+          const dy = s.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110 && dist > 0.1) {
+            const f = (110 - dist) / 110;
+            s.vx += (dx / dist) * f * 8;
+            s.vy += (dy / dist) * f * 8;
+          }
         }
 
-        applyCursorScatter(s, 120, 6.5);
+        s.vx += (s.bx - s.x) * 0.04;
+        s.vy += (s.by - s.y) * 0.04;
+        s.vx *= 0.85;
+        s.vy *= 0.85;
+        s.x += s.vx;
+        s.y += s.vy;
 
         ctx.globalAlpha = s.alpha;
         ctx.fillStyle = s.color;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
       }
 
-      // 2. Píxeles estructurales de la interfaz (se dispersan un poco con el cursor y vuelven)
-      for (const u of uiPixels) {
-        u.t += 1;
-        const k = 0.09;
-        const damp = 0.76;
-        u.vx = (u.vx + (u.tx - u.x) * k) * damp;
-        u.vy = (u.vy + (u.ty - u.y) * k) * damp;
-        u.x += u.vx;
-        u.y += u.vy;
-
-        applyCursorScatter(u, 85, 5.5);
-
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = u.color;
-        ctx.fillRect(Math.round(u.x), Math.round(u.y), u.size, u.size);
-      }
-
-      // 3. Píxeles del apodo y subtítulo
-      for (const p of titlePixels) {
-        p.t += 1;
-        if (p.t < p.delay) continue;
-
-        if (p.phase === "boom") {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.92;
-          p.vy *= 0.92;
-          if (p.t - p.delay > 20) {
-            p.phase = "assemble";
-          }
-        } else {
-          const k = 0.085;
-          const damp = 0.78;
-          p.vx = (p.vx + (p.tx - p.x) * k) * damp;
-          p.vy = (p.vy + (p.ty - p.y) * k) * damp;
-          p.x += p.vx;
-          p.y += p.vy;
-        }
-
-        applyCursorScatter(p, 95, 8);
-
-        ctx.globalAlpha = 1;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = p.color;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
-      }
-
-      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
+
+      // 2. Título + subtítulo en píxeles
+      for (const p of heroPixels) {
+        stepPixel(p, 0, 0);
+      }
+
+      // 3. Botón [GITHUB] en píxeles
+      for (const p of buttonPixels) {
+        stepPixel(p, 0, 0);
+      }
+
+      // 4. Cinta horizontal infinita de repositorios en píxeles
+      const hoverAnyCard =
+        mouse.active &&
+        mouse.y >= (repoStreams[0]?.y ?? 0) - 16 &&
+        mouse.y <= (repoStreams[0]?.y ?? 0) + (repoStreams[0]?.h ?? 0) + 16;
+
+      if (!hoverAnyCard) {
+        scrollOffset += 0.85;
+        if (repoStreams.cycleWidth > 0 && scrollOffset >= repoStreams.cycleWidth) {
+          scrollOffset -= repoStreams.cycleWidth;
+        }
+      }
+
+      for (const card of repoStreams) {
+        let cardX = card.baseCardX - scrollOffset;
+        if (cardX < -card.w - 60) {
+          cardX += repoStreams.cycleWidth;
+        }
+        if (cardX > w + 60) continue;
+
+        for (const p of card.parts) {
+          stepPixel(p, cardX, card.y);
+        }
+      }
+
+      requestAnimationFrame(frame);
     }
 
-    loop();
+    frame();
   </script>
 </body>
 </html>
