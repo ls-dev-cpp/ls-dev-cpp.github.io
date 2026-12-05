@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LS-DEV-CPP // PIXEL SYSTEMS</title>
+  <title>LS-DEV-CPP // PIXEL MATRIX</title>
   <style>
     :root {
       --bg: #05070b;
-      --panel: rgba(10, 14, 22, 0.84);
+      --panel: rgba(8, 12, 20, 0.78);
       --cyan: #38bdf8;
       --purple: #a855f7;
-      --pink: #f43f5e;
       --mint: #22d3ee;
+      --rose: #f43f5e;
       --text: #eef4fb;
-      --muted: #8b949e;
+      --muted: #94a3b8;
     }
 
     * {
@@ -32,18 +32,18 @@
       image-rendering: pixelated;
     }
 
-    /* Grilla de píxeles de fondo */
-    .pixel-grid {
+    /* Fondo de grilla de píxeles */
+    .pixel-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(168, 85, 247, 0.045) 1px, transparent 1px);
-      background-size: 16px 16px;
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+      background-size: 12px 12px;
     }
 
-    /* Canvas único donde viven los píxeles del título, subtítulo, marcos y estrellas */
+    /* Canvas principal: apodo, estrellas y píxeles de la interfaz */
     #pixel-canvas {
       position: fixed;
       inset: 0;
@@ -57,7 +57,7 @@
     #splash {
       position: fixed;
       inset: 0;
-      z-index: 3;
+      z-index: 4;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -74,36 +74,41 @@
     .welcome-pixel {
       font-size: clamp(2rem, 6vw, 4rem);
       font-weight: 900;
-      letter-spacing: 0.4em;
+      letter-spacing: 0.42em;
       color: #ffffff;
       text-shadow:
         4px 0 0 var(--purple),
         -4px 0 0 var(--cyan),
-        0 0 28px rgba(56, 189, 248, 0.65);
-      animation: welcomeBoom 1s ease forwards;
+        0 0 26px rgba(56, 189, 248, 0.6);
+      animation: welcomeOut 1s ease forwards;
     }
 
-    @keyframes welcomeBoom {
+    @keyframes welcomeOut {
       0% { opacity: 0; transform: scale(0.85); letter-spacing: 0.15em; }
-      45% { opacity: 1; transform: scale(1); letter-spacing: 0.4em; }
+      45% { opacity: 1; transform: scale(1); letter-spacing: 0.42em; }
       100% { opacity: 0; transform: scale(1.3); letter-spacing: 0.85em; }
     }
 
-    /* Contenido interactivo debajo del título pixelado */
-    .content {
+    /* Contenedor general */
+    .ui-shell {
       position: relative;
       z-index: 2;
-      max-width: 1020px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 255px 24px 80px;
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(18px);
       transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .content.visible {
+    .ui-shell.visible {
       opacity: 1;
       transform: translateY(0);
+    }
+
+    .px-zone {
+      position: relative;
+      margin-bottom: 34px;
     }
 
     .top-bar {
@@ -112,132 +117,129 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      margin-bottom: 34px;
+      padding: 14px 18px;
+      background: var(--panel);
     }
 
-    .pixel-badge {
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
-      background: var(--panel);
+      font-size: 0.8rem;
       color: var(--cyan);
-      font-size: 0.82rem;
-      box-shadow:
-        0 -4px 0 0 var(--cyan),
-        0 4px 0 0 var(--cyan),
-        -4px 0 0 0 var(--cyan),
-        4px 0 0 0 var(--cyan);
     }
 
-    .pixel-led {
+    .led {
       width: 8px;
       height: 8px;
       background: #22c55e;
       box-shadow: 0 0 8px #22c55e;
     }
 
-    .pixel-link {
-      display: inline-block;
-      padding: 9px 16px;
-      background: var(--panel);
+    .gh-btn {
       color: #ffffff;
       text-decoration: none;
-      font-size: 0.85rem;
-      box-shadow:
-        0 -4px 0 0 var(--purple),
-        0 4px 0 0 var(--purple),
-        -4px 0 0 0 var(--purple),
-        4px 0 0 0 var(--purple);
-      transition: transform 0.15s steps(2), background 0.15s steps(2);
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 2px solid var(--purple);
+      transition: background 0.15s steps(2), transform 0.15s steps(2);
     }
 
-    .pixel-link:hover {
-      transform: translate(-2px, -2px);
-      background: rgba(168, 85, 247, 0.18);
+    .gh-btn:hover {
+      background: rgba(168, 85, 247, 0.32);
+      transform: translateY(-2px);
     }
 
-    .section-hdr {
-      font-size: 1rem;
+    .section-label {
+      font-size: 0.92rem;
       color: var(--mint);
       letter-spacing: 0.12em;
-      margin-bottom: 18px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      margin-bottom: 36px;
-    }
-
-    /* Tarjetas con borde escalonado estilo pixel art */
-    .pixel-card {
-      background: var(--panel);
-      padding: 20px;
-      box-shadow:
-        0 -4px 0 0 rgba(56, 189, 248, 0.55),
-        0 4px 0 0 rgba(56, 189, 248, 0.55),
-        -4px 0 0 0 rgba(56, 189, 248, 0.55),
-        4px 0 0 0 rgba(56, 189, 248, 0.55);
-      transition: transform 0.15s steps(3), box-shadow 0.15s steps(3);
-    }
-
-    .pixel-card:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 -4px 0 0 var(--purple),
-        0 4px 0 0 var(--purple),
-        -4px 0 0 0 var(--purple),
-        4px 0 0 0 var(--purple);
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--purple);
-      margin-bottom: 10px;
-    }
-
-    .pixel-card h3 {
-      font-size: 1.05rem;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .pixel-card p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.55;
       margin-bottom: 14px;
     }
 
-    .chips {
+    /* Carril infinito horizontal de repositorios */
+    .marquee-stage {
+      overflow: hidden;
+      width: 100%;
+      padding: 16px 0;
+      background: rgba(8, 12, 20, 0.45);
+    }
+
+    .marquee-track {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 20px;
+      width: max-content;
+      animation: infiniteScroll 28s linear infinite;
     }
 
-    .chip {
-      font-size: 0.74rem;
-      padding: 3px 8px;
+    .marquee-stage:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes infiniteScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .repo-card {
+      flex: 0 0 290px;
+      background: var(--panel);
+      padding: 18px;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s steps(3), border-color 0.15s steps(3);
+    }
+
+    .repo-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--purple);
+    }
+
+    .repo-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--purple);
+    }
+
+    .repo-card h3 {
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .repo-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .repo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
       color: var(--cyan);
-      background: rgba(56, 189, 248, 0.1);
-      border: 2px solid rgba(56, 189, 248, 0.35);
     }
 
-    .pixel-console {
-      background: #080c13;
-      padding: 18px 20px;
-      font-size: 0.85rem;
+    .repo-link {
+      color: var(--mint);
+      text-decoration: none;
+    }
+
+    .repo-link:hover {
+      text-decoration: underline;
+    }
+
+    .console-panel {
+      background: var(--panel);
+      padding: 16px 20px;
+      font-size: 0.84rem;
       line-height: 1.75;
-      color: #c9d1d9;
-      box-shadow:
-        0 -4px 0 0 rgba(168, 85, 247, 0.45),
-        0 4px 0 0 rgba(168, 85, 247, 0.45),
-        -4px 0 0 0 rgba(168, 85, 247, 0.45),
-        4px 0 0 0 rgba(168, 85, 247, 0.45);
+      color: #cbd5e1;
     }
 
     .acc {
@@ -246,88 +248,111 @@
   </style>
 </head>
 <body>
-  <div class="pixel-grid"></div>
+  <div class="pixel-bg"></div>
   <canvas id="pixel-canvas"></canvas>
 
   <div id="splash">
     <div class="welcome-pixel">WELCOME</div>
   </div>
 
-  <main class="content" id="content">
-    <div class="top-bar">
-      <div class="pixel-badge">
-        <span class="pixel-led"></span>
-        <span>FULL PIXEL MODE // CURSOR SCATTER ACTIVE</span>
+  <main class="ui-shell" id="ui-shell">
+    <div class="px-zone" id="zone-top">
+      <div class="top-bar">
+        <div class="status-pill">
+          <span class="led"></span>
+          <span>PIXEL_UI_ACTIVE // HOVER CURSOR TO SCATTER</span>
+        </div>
+        <a class="gh-btn" href="https://github.com/ls-dev-cpp" target="_blank" rel="noreferrer">
+          [GITHUB.COM/LS-DEV-CPP]
+        </a>
       </div>
-      <a class="pixel-link" href="https://github.com/ls-dev-cpp" target="_blank" rel="noreferrer">
-        [GITHUB: LS-DEV-CPP]
-      </a>
     </div>
 
-    <div class="section-hdr">&gt;&gt; REPOSITORIES / PROJECTS (READY TO LINK)</div>
-    <section class="grid">
-      <article class="pixel-card">
-        <div class="card-meta">
-          <span>[SLOT_01]</span>
-          <span>C++</span>
-        </div>
-        <h3>Repo Slot #01</h3>
-        <p>Placeholder project card. We will connect your real GitHub repository, description, and link here next.</p>
-        <div class="chips">
-          <span class="chip">C++</span>
-          <span class="chip">PIXEL_UI</span>
-        </div>
-      </article>
+    <div class="px-zone" id="zone-repos">
+      <div class="section-label">&gt;&gt; INFINITE_REPOS_STREAM (HOVER TO PAUSE)</div>
+      <div class="marquee-stage">
+        <div class="marquee-track" id="marquee-track"></div>
+      </div>
+    </div>
 
-      <article class="pixel-card">
-        <div class="card-meta">
-          <span>[SLOT_02]</span>
-          <span>C++</span>
-        </div>
-        <h3>Repo Slot #02</h3>
-        <p>Placeholder project card for algorithms, CLI tools, or data structures built in C++.</p>
-        <div class="chips">
-          <span class="chip">ALGORITHMS</span>
-          <span class="chip">STL</span>
-        </div>
-      </article>
-
-      <article class="pixel-card">
-        <div class="card-meta">
-          <span>[SLOT_03]</span>
-          <span>DEV</span>
-        </div>
-        <h3>Repo Slot #03</h3>
-        <p>Placeholder project card for experiments, practice builds, or upcoming repositories.</p>
-        <div class="chips">
-          <span class="chip">SYSTEMS</span>
-          <span class="chip">LAB</span>
-        </div>
-      </article>
-    </section>
-
-    <div class="pixel-console">
-      <div><span class="acc">ls-dev-cpp@pixel-box:~$</span> ./init_world</div>
-      <div>&gt; Title pixels: ASSEMBLED (LS-DEV-CPP + &lt; C++ DEVELOPER /&gt;)</div>
-      <div>&gt; Scatter field: ACTIVE — move cursor anywhere to push pixels</div>
-      <div>&gt; Next step: Attach real GitHub repositories</div>
+    <div class="px-zone" id="zone-console">
+      <div class="console-panel">
+        <div><span class="acc">ls-dev-cpp@pixel-ui:~$</span> ./status</div>
+        <div>&gt; UI pixels: SCATTER + MAGNETIC RETURN ENABLED</div>
+        <div>&gt; Repo stream: INFINITE HORIZONTAL LOOP</div>
+        <div>&gt; Edit <code>REPOSITORIES</code> inside the script to attach your real repos</div>
+      </div>
     </div>
   </main>
 
   <script>
+    // Cambiá estos objetos por tus repositorios reales cuando quieras
+    const REPOSITORIES = [
+      {
+        tag: "[01]",
+        name: "cpp-cli-toolkit",
+        desc: "Command-line utilities and modular helpers written in C++.",
+        lang: "C++",
+        url: "https://github.com/ls-dev-cpp"
+      },
+      {
+        tag: "[02]",
+        name: "dsa-playground",
+        desc: "Data structures, sorting algorithms, and memory experiments.",
+        lang: "C++20",
+        url: "https://github.com/ls-dev-cpp"
+      },
+      {
+        tag: "[03]",
+        name: "pixel-sim-engine",
+        desc: "Lightweight 2D grid and particle loop practice project.",
+        lang: "C++",
+        url: "https://github.com/ls-dev-cpp"
+      },
+      {
+        tag: "[04]",
+        name: "linux-sys-notes",
+        desc: "Build scripts, compiler flags, and systems learning notes.",
+        lang: "CMake",
+        url: "https://github.com/ls-dev-cpp"
+      }
+    ];
+
+    // Armar pista infinita duplicando los repositorios
+    const track = document.getElementById("marquee-track");
+    const allItems = [...REPOSITORIES, ...REPOSITORIES];
+    track.innerHTML = allItems
+      .map(
+        (repo) => `
+          <article class="repo-card">
+            <div class="repo-top">
+              <span>${repo.tag}</span>
+              <span>${repo.lang}</span>
+            </div>
+            <h3>${repo.name}</h3>
+            <p>${repo.desc}</p>
+            <div class="repo-footer">
+              <span>PUBLIC_REPO</span>
+              <a class="repo-link" href="${repo.url}" target="_blank" rel="noreferrer">OPEN &gt;&gt;</a>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+
     const canvas = document.getElementById("pixel-canvas");
     const ctx = canvas.getContext("2d");
     const splash = document.getElementById("splash");
-    const content = document.getElementById("content");
+    const shell = document.getElementById("ui-shell");
 
     let w = (canvas.width = window.innerWidth);
     let h = (canvas.height = window.innerHeight);
 
     const mouse = { x: -9999, y: -9999, active: false };
     const titlePixels = [];
-    const ambientPixels = [];
+    const uiPixels = [];
+    const starPixels = [];
 
-    // Fuente pixel 5x7 para título y subtítulo
     const GLYPHS = {
       "L": ["10000","10000","10000","10000","10000","10000","11111"],
       "S": ["01110","10001","10000","01110","00001","10001","01110"],
@@ -348,9 +373,9 @@
       " ": ["00000","00000","00000","00000","00000","00000","00000"]
     };
 
-    const COLORS = ["#38bdf8", "#a855f7", "#22d3ee", "#f43f5e", "#ffffff"];
+    const PALETTE = ["#38bdf8", "#a855f7", "#22d3ee", "#f43f5e", "#ffffff"];
 
-    function addPixelWord(text, centerY, pxSize, gap, colorFn, isSub = false) {
+    function addPixelWord(text, centerY, pxSize, gap, colorFn, delay = 0) {
       const step = pxSize + gap;
       const charW = 5 * step;
       const charGap = step * 1.25;
@@ -378,7 +403,7 @@
                 color: colorFn(idx, r, c),
                 phase: "boom",
                 t: 0,
-                delay: isSub ? 14 : 0
+                delay
               });
             }
           });
@@ -386,53 +411,96 @@
       });
     }
 
-    function buildPixelScene() {
+    // Construye píxeles de borde/estructura alrededor de las zonas de la interfaz
+    function buildInterfacePixels() {
+      uiPixels.length = 0;
+      const zones = [
+        { id: "zone-top", color: "#38bdf8" },
+        { id: "zone-repos", color: "#a855f7" },
+        { id: "zone-console", color: "#22d3ee" }
+      ];
+
+      const step = 12;
+      const pxSize = 6;
+      const cx0 = w / 2;
+      const cy0 = Math.min(140, h * 0.18);
+
+      zones.forEach((z) => {
+        const el = document.getElementById(z.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        // Píxeles en borde superior e inferior de cada bloque de interfaz
+        for (let x = rect.left; x <= rect.right; x += step) {
+          for (const yEdge of [rect.top - 4, rect.bottom + 2]) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 2 + Math.random() * 8;
+            uiPixels.push({
+              x: cx0,
+              y: cy0,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              tx: x,
+              ty: yEdge,
+              size: pxSize,
+              color: Math.random() > 0.72 ? "#a855f7" : z.color,
+              t: 0
+            });
+          }
+        }
+      });
+    }
+
+    function buildScene() {
       titlePixels.length = 0;
-      ambientPixels.length = 0;
+      starPixels.length = 0;
 
       const mainSize = Math.max(7, Math.min(11, Math.floor(w / 105)));
       const mainGap = Math.max(2, Math.floor(mainSize * 0.25));
-      const topY = Math.max(62, Math.min(112, h * 0.13));
+      const topY = Math.max(60, Math.min(110, h * 0.13));
 
-      addPixelWord("LS-DEV-CPP", topY, mainSize, mainGap, (idx) => {
-        return idx % 2 === 0 ? "#38bdf8" : "#22d3ee";
-      }, false);
+      addPixelWord("LS-DEV-CPP", topY, mainSize, mainGap, (idx) =>
+        idx % 2 === 0 ? "#38bdf8" : "#22d3ee"
+      , 0);
 
       const subSize = Math.max(3, Math.min(5, Math.floor(mainSize * 0.45)));
-      const subGap = 2;
       const subY = topY + 7 * (mainSize + mainGap) + 14;
+      addPixelWord("< C++ DEVELOPER >", subY, subSize, 2, () => "#a855f7", 14);
 
-      addPixelWord("< C++ DEVELOPER >", subY, subSize, subGap, () => "#a855f7", true);
-
-      // Campo de píxeles/estrellas que siempre se mueven y se dispersan con el cursor
-      const count = Math.min(180, Math.floor((w * h) / 9500));
+      const starCount = Math.min(170, Math.floor((w * h) / 10000));
       const cx0 = w / 2;
       const cy0 = topY + 25;
 
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < starCount; i++) {
         const angle = Math.random() * Math.PI * 2;
         const burst = 3 + Math.random() * 12;
-        const size = [4, 6, 8][Math.floor(Math.random() * 3)];
-        ambientPixels.push({
+        starPixels.push({
           x: cx0,
           y: cy0,
           vx: Math.cos(angle) * burst,
           vy: Math.sin(angle) * burst,
-          driftX: (Math.random() - 0.5) * 0.9,
-          driftY: (Math.random() - 0.5) * 0.9,
-          size,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          driftX: (Math.random() - 0.5) * 0.85,
+          driftY: (Math.random() - 0.5) * 0.85,
+          size: [4, 6, 8][Math.floor(Math.random() * 3)],
+          color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
           alpha: 0.35 + Math.random() * 0.65,
           t: 0
         });
       }
+
+      buildInterfacePixels();
     }
 
     window.addEventListener("resize", () => {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
-      buildPixelScene();
+      buildScene();
     });
+
+    window.addEventListener("scroll", () => {
+      buildInterfacePixels();
+    }, { passive: true });
 
     window.addEventListener("mousemove", (e) => {
       mouse.x = e.clientX;
@@ -444,17 +512,30 @@
       mouse.active = false;
     });
 
-    buildPixelScene();
+    buildScene();
     setTimeout(() => {
       splash.classList.add("hide");
-      content.classList.add("visible");
+      shell.classList.add("visible");
+      setTimeout(buildInterfacePixels, 120);
     }, 950);
 
-    function render() {
+    function applyCursorScatter(px, radius, strength) {
+      if (!mouse.active) return;
+      const dx = px.x - mouse.x;
+      const dy = px.y - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius && dist > 0.1) {
+        const factor = (radius - dist) / radius;
+        px.x += (dx / dist) * factor * strength;
+        px.y += (dy / dist) * factor * strength;
+      }
+    }
+
+    function loop() {
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Píxeles ambientales siempre activos + dispersión con cursor
-      for (const s of ambientPixels) {
+      // 1. Estrellas / píxeles sueltos siempre vivos
+      for (const s of starPixels) {
         s.t += 1;
         if (s.t < 32) {
           s.x += s.vx;
@@ -470,23 +551,31 @@
           if (s.y > h + 12) s.y = -12;
         }
 
-        if (mouse.active) {
-          const dx = s.x - mouse.x;
-          const dy = s.y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 125 && dist > 0.1) {
-            const force = (125 - dist) / 125;
-            s.x += (dx / dist) * force * 6.5;
-            s.y += (dy / dist) * force * 6.5;
-          }
-        }
+        applyCursorScatter(s, 120, 6.5);
 
         ctx.globalAlpha = s.alpha;
         ctx.fillStyle = s.color;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
       }
 
-      // 2. Píxeles del título y subtítulo (explotan, se arman y se dispersan con el cursor)
+      // 2. Píxeles estructurales de la interfaz (se dispersan un poco con el cursor y vuelven)
+      for (const u of uiPixels) {
+        u.t += 1;
+        const k = 0.09;
+        const damp = 0.76;
+        u.vx = (u.vx + (u.tx - u.x) * k) * damp;
+        u.vy = (u.vy + (u.ty - u.y) * k) * damp;
+        u.x += u.vx;
+        u.y += u.vy;
+
+        applyCursorScatter(u, 85, 5.5);
+
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = u.color;
+        ctx.fillRect(Math.round(u.x), Math.round(u.y), u.size, u.size);
+      }
+
+      // 3. Píxeles del apodo y subtítulo
       for (const p of titlePixels) {
         p.t += 1;
         if (p.t < p.delay) continue;
@@ -508,16 +597,7 @@
           p.y += p.vy;
         }
 
-        if (mouse.active) {
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 95 && dist > 0.1) {
-            const push = ((95 - dist) / 95) * 8;
-            p.x += (dx / dist) * push;
-            p.y += (dy / dist) * push;
-          }
-        }
+        applyCursorScatter(p, 95, 8);
 
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 8;
@@ -528,10 +608,10 @@
 
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
-      requestAnimationFrame(render);
+      requestAnimationFrame(loop);
     }
 
-    render();
+    loop();
   </script>
 </body>
 </html>
