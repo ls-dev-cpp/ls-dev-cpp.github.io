@@ -14,8 +14,8 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #05070b;
-      color: #e6edf3;
+      background: #030406;
+      color: #e2e8f0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
       overflow: hidden;
     }
@@ -36,15 +36,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #05070b;
+      background: #030406;
       font-size: clamp(2rem, 6vw, 4rem);
       font-weight: 900;
       letter-spacing: 0.42em;
-      color: #ffffff;
+      color: #f8fafc;
       text-shadow:
-        4px 0 0 #a855f7,
-        -4px 0 0 #38bdf8,
-        0 0 28px rgba(56, 189, 248, 0.7);
+        2px 0 0 rgba(148, 163, 184, 0.45),
+        -2px 0 0 rgba(71, 85, 105, 0.45),
+        0 0 26px rgba(226, 232, 240, 0.35);
       opacity: 0;
       pointer-events: none;
       animation: welcomeOut 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -85,8 +85,8 @@
 
     .repo-card {
       flex: 0 0 270px;
-      background: rgba(10, 14, 22, 0.84);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(9, 12, 18, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 10px;
       padding: 16px;
       text-decoration: none;
@@ -94,26 +94,29 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 0 14px rgba(148, 163, 184, 0.08);
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .repo-card:hover {
       transform: translateY(-4px);
-      border-color: #a855f7;
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.25);
+      border-color: rgba(226, 232, 240, 0.65);
+      box-shadow: 0 0 22px rgba(203, 213, 225, 0.22);
     }
 
     .repo-top {
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
-      color: #a855f7;
+      color: #94a3b8;
+      text-shadow: 0 0 8px rgba(148, 163, 184, 0.25);
     }
 
     .repo-card h3 {
       font-size: 0.98rem;
-      color: #ffffff;
+      color: #f8fafc;
       word-break: break-word;
+      text-shadow: 0 0 10px rgba(248, 250, 252, 0.22);
     }
 
     .repo-card p {
@@ -129,7 +132,8 @@
     .repo-foot {
       margin-top: 4px;
       font-size: 0.76rem;
-      color: #38bdf8;
+      color: #e2e8f0;
+      text-shadow: 0 0 10px rgba(226, 232, 240, 0.3);
     }
   </style>
 </head>
@@ -145,8 +149,7 @@
 
   <script>
     const GITHUB_USER = "ls-dev-cpp";
-    // Si querés ocultar algún repo de la cinta, agregalo acá (ej: "ls-dev-cpp.github.io")
-    const EXCLUDED_REPOS = new Set(["ls-dev-cpp.github.io", "ls-dev-cpp"]);
+    const EXCLUDED_REPOS = new Set([]);
 
     let activeRepoCount = 0;
     let cycleDistance = 0;
@@ -229,7 +232,6 @@
         </a>
       `;
 
-      // Repetimos el set de repos para que la cinta horizontal sea infinita
       const repeatCount = Math.max(3, Math.ceil(16 / list.length));
       const repeated = Array.from({ length: repeatCount }, () => list).flat();
       track.innerHTML = repeated.map(cardHTML).join("");
@@ -314,7 +316,7 @@
       " ": ["00000","00000","00000","00000","00000","00000","00000"]
     };
 
-    const STAR_COLORS = ["#38bdf8", "#a855f7", "#22d3ee", "#f43f5e", "#ffffff"];
+    const STAR_COLORS = ["#94a3b8", "#64748b", "#cbd5e1", "#e2e8f0", "#f8fafc"];
 
     function measureW(str, px, gap) {
       const step = px + gap;
@@ -375,13 +377,13 @@
       const boomY = h * 0.34;
 
       heroPixels = [
-        ...makeWord("LS-DEV-CPP", titleY, titlePx, 2, (i) => (i % 2 === 0 ? "#38bdf8" : "#22d3ee"), boomX, boomY, 0),
-        ...makeWord("< C++ DEVELOPER >", subY, px, 1, () => "#a855f7", boomX, boomY, 4)
+        ...makeWord("LS-DEV-CPP", titleY, titlePx, 2, (i) => (i % 2 === 0 ? "#e2e8f0" : "#cbd5e1"), boomX, boomY, 0),
+        ...makeWord("< C++ DEVELOPER >", subY, px, 1, () => "#94a3b8", boomX, boomY, 4)
       ];
 
       shockwaves = [
-        { x: boomX, y: boomY, r: 10, maxR: Math.max(w, h) * 0.55, alpha: 0.95, color: "#38bdf8", delay: 0 },
-        { x: boomX, y: boomY, r: 6, maxR: Math.max(w, h) * 0.42, alpha: 0.8, color: "#a855f7", delay: 5 }
+        { x: boomX, y: boomY, r: 10, maxR: Math.max(w, h) * 0.55, alpha: 0.72, color: "#cbd5e1", delay: 0 },
+        { x: boomX, y: boomY, r: 6, maxR: Math.max(w, h) * 0.42, alpha: 0.52, color: "#64748b", delay: 5 }
       ];
 
       const starCount = Math.min(150, Math.floor((w * h) / 9500));
@@ -397,7 +399,7 @@
           driftY: (Math.random() - 0.5) * 0.6,
           size: [3, 4][Math.floor(Math.random() * 2)],
           color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
-          alpha: 0.4 + Math.random() * 0.6,
+          alpha: 0.35 + Math.random() * 0.55,
           age: 0
         };
       });
@@ -413,8 +415,8 @@
         const titleY = Math.max(42, Math.round(h * 0.11));
         const subY = titleY + 7 * (titlePx + 2) + 14;
         const rebuilt = [
-          ...makeWord("LS-DEV-CPP", titleY, titlePx, 2, (i) => (i % 2 === 0 ? "#38bdf8" : "#22d3ee"), w / 2, h * 0.34, 0),
-          ...makeWord("< C++ DEVELOPER >", subY, px, 1, () => "#a855f7", w / 2, h * 0.34, 0)
+          ...makeWord("LS-DEV-CPP", titleY, titlePx, 2, (i) => (i % 2 === 0 ? "#e2e8f0" : "#cbd5e1"), w / 2, h * 0.34, 0),
+          ...makeWord("< C++ DEVELOPER >", subY, px, 1, () => "#94a3b8", w / 2, h * 0.34, 0)
         ];
         heroPixels.forEach((p, idx) => {
           if (rebuilt[idx]) {
@@ -451,6 +453,9 @@
       }
 
       if (explosionStarted) {
+        ctx.save();
+        ctx.shadowBlur = 10;
+
         for (const sw of shockwaves) {
           if (sw.delay > 0) {
             sw.delay -= 1;
@@ -459,17 +464,17 @@
           sw.r += (sw.maxR - sw.r) * 0.085;
           sw.alpha *= 0.92;
           if (sw.alpha > 0.02) {
-            ctx.save();
             ctx.globalAlpha = sw.alpha;
             ctx.strokeStyle = sw.color;
+            ctx.shadowColor = sw.color;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.restore();
           }
         }
 
+        ctx.shadowBlur = 6;
         for (const s of stars) {
           s.age += 1;
 
@@ -502,10 +507,12 @@
 
           ctx.globalAlpha = s.alpha;
           ctx.fillStyle = s.color;
+          ctx.shadowColor = s.color;
           ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
         }
 
         ctx.globalAlpha = 1;
+        ctx.shadowBlur = 8;
 
         for (const p of heroPixels) {
           p.age += 1;
@@ -531,8 +538,11 @@
           p.y += p.vy;
 
           ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
           ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
         }
+
+        ctx.restore();
       }
 
       requestAnimationFrame(frame);
